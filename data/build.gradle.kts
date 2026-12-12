@@ -19,7 +19,8 @@ android {
 dependencies {
     // api para que :app también vea las clases de :utils
     api(project(":utils"))
-    implementation(libs.kotlinx.coroutines.core)
+    // api porque el repositorio expone un StateFlow
+    api(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -1,23 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- notificaciones del Service y del Receiver (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Service de seguimiento en primer plano -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- el Receiver revisa si la red activa es Wi-Fi para sincronizar; sin INTERNET Android la informa bloqueada -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- permiso para leer el Content Provider: solo apps firmadas con la misma llave -->
+    <permission
+        android:name="com.pizzeria.app.permission.ACCESO_PEDIDOS"
+        android:description="@string/permiso_pedidos_descripcion"
+        android:label="@string/permiso_pedidos_nombre"
+        android:protectionLevel="signature" />
+
+    <!-- para poder abrir el marcador telefónico con un intent implícito (Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+    </queries>
+
     <application
+        android:name=".PizzeriaApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PizzeriaApp">
+
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.PizzeriaApp">
+            android:name=".activity.MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".activity.PedidosActivity"
+            android:exported="false"
+            android:parentActivityName=".activity.MainActivity" />
+
+        <!-- se abre con el enlace de confirmación pizzeria://pedido/{id} -->
+        <activity
+            android:name=".activity.DetallePedidoActivity"
+            android:exported="true"
+            android:parentActivityName=".activity.PedidosActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="pedido"
+                    android:scheme="pizzeria" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".activity.NuevoPedidoActivity"
+            android:exported="false"
+            android:parentActivityName=".activity.PedidosActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".activity.ClientesActivity"
+            android:exported="false"
+            android:parentActivityName=".activity.MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".activity.ProductosActivity"
+            android:exported="false"
+            android:parentActivityName=".activity.MainActivity" />
+
+        <activity
+            android:name=".activity.RepartidoresActivity"
+            android:exported="false"
+            android:parentActivityName=".activity.MainActivity" />
+
+        <service
+            android:name=".service.SeguimientoPedidoService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
+
+        <provider
+            android:name=".provider.PedidosProvider"
+            android:authorities="com.pizzeria.app.pedidos"
+            android:exported="true"
+            android:permission="com.pizzeria.app.permission.ACCESO_PEDIDOS" />
+
     </application>
 
 </manifest>
