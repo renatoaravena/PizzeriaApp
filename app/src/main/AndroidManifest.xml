@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- notificaciones del Service y del Receiver (Android 13+) -->
+    <!-- notificaciones de estado, alertas, recordatorios y códigos de verificación (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Service de seguimiento en primer plano -->
+    <!-- Service de seguimiento en primer plano de tipo dataSync -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- el Receiver revisa si la red activa es Wi-Fi para sincronizar; sin INTERNET Android la informa bloqueada -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- el Receiver y el Worker revisan si la red activa es Wi-Fi para sincronizar -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -33,13 +34,22 @@
         android:theme="@style/Theme.PizzeriaApp">
 
         <activity
-            android:name=".activity.MainActivity"
-            android:exported="true">
+            android:name=".activity.LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".activity.MainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".activity.PortalClienteActivity"
+            android:exported="false" />
 
         <activity
             android:name=".activity.PedidosActivity"
@@ -50,7 +60,8 @@
         <activity
             android:name=".activity.DetallePedidoActivity"
             android:exported="true"
-            android:parentActivityName=".activity.PedidosActivity">
+            android:parentActivityName=".activity.PedidosActivity"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -83,10 +94,15 @@
             android:exported="false"
             android:parentActivityName=".activity.MainActivity" />
 
+        <activity
+            android:name=".activity.ActividadActivity"
+            android:exported="false"
+            android:parentActivityName=".activity.MainActivity" />
+
         <service
             android:name=".service.SeguimientoPedidoService"
             android:exported="false"
-            android:foregroundServiceType="shortService" />
+            android:foregroundServiceType="dataSync" />
 
         <provider
             android:name=".provider.PedidosProvider"
